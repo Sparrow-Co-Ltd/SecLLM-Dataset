@@ -1,7 +1,8 @@
-# train/ — SFT for a SAST fix-suggestion agent
+# train/ — SFT and GRPO for a SAST fix-suggestion agent
 
 Code that fine-tunes **Qwen3.5-9B** with LoRA so it fixes SAST findings as a tool-calling
-agent, plus the pipeline that selects the supervised trajectories.
+agent, the pipeline that selects the supervised trajectories, and the [GRPO](#grpo) stage
+that continues from the SFT model with reinforcement learning.
 
 The agent works in a three-tool loop:
 
@@ -31,9 +32,24 @@ train/
 │   │   ├── audit_unresolved.py        # dump judge cases without a decision for review
 │   │   ├── judge_prompt.py, trajectory_features.py
 │   └── tests/
-└── judge/                             # judge environment + the judge modules stage 2 imports
-    ├── pyproject.toml, uv.lock
-    └── src/secllm_judge/              # schemas, corpus, diff_render, syntax_gate, prompt, judge_client
+├── judge/                             # judge environment + the judge modules stage 2 and GRPO import
+│   ├── pyproject.toml, uv.lock
+│   └── src/secllm_judge/              # schemas, corpus, diff_render, syntax_gate, prompt, judge_client,
+│                                      # online, online_config (GRPO reward judge)
+└── grpo/                              # GRPO (see below)
+    ├── pyproject.toml, uv.lock        # package + test environment
+    ├── envs/qwen35/                   # runtime environment: torch cu130, vLLM, TRL
+    ├── configs/                       # model presets, published session, rollout server script
+    ├── gate/                          # gate receipts of the published run, run decision template
+    ├── src/secllm_grpo/
+    │   ├── harness/                   # interface to the (unpublished) agent harness, trace events
+    │   ├── cli/                       # entry point: python -m secllm_grpo.cli.cli run
+    │   ├── data/, rollout/, chat/, sampling/   # prompts, data order, rollouts through the harness
+    │   ├── rewards/                   # deterministic reward, judge-aware hybrid, GRPO-LEAD length
+    │   ├── training/, trajectory/, masking/, weight_sync/   # TRL trainer, token alignment, adapter sync
+    │   ├── live/, readiness/          # gate validation, readiness and baseline tools
+    │   └── evaluation/                # checkpoint evaluation
+    └── tests/
 ```
 
 ## Inputs (not included in this repository)
@@ -67,8 +83,10 @@ Settings come from environment variables. Copy [`.env.example`](.env.example) to
 | `WANDB_API_KEY` | `train_sft.py` | required unless `WANDB_MODE=offline` or `disabled` |
 | `WANDB_PROJECT`, `WANDB_ENTITY`, `WANDB_MODE` | `train_sft.py` | optional (project default `qwen35-secfix-sft`) |
 | `HF_TOKEN` | model/tokenizer downloads | optional (the base model is public) |
-| `JUDGE_API_URL`, `JUDGE_MODEL` | `judge_select.py` (stage 2) | required for stage 2 |
-| `JUDGE_API_KEY` | `judge_select.py` (stage 2) | optional (default `EMPTY`, accepted by local vLLM) |
+| `JUDGE_API_URL` | `judge_select.py` (stage 2), GRPO reward judge | required for stage 2 and GRPO |
+| `JUDGE_MODEL` | `judge_select.py` (stage 2) | required for stage 2 (GRPO uses the session's `judge.model`) |
+| `JUDGE_API_KEY` | `judge_select.py` (stage 2), GRPO reward judge | optional for stage 2 (default `EMPTY`, accepted by local vLLM); GRPO needs it set, `EMPTY` included |
+| `SECLLM_GRPO_HARNESS` | GRPO trainer, checkpoint evaluation, readiness tools | required for GRPO (see [GRPO](#grpo)) |
 
 `train_sft.py` and `judge_select.py` read the first `.env` found walking up from their own
 directory. Already-exported environment variables take precedence, and `judge_select.py`'s
@@ -138,6 +156,112 @@ train/.venv/bin/python train/sft/smoke_generate.py --adapter adapters/<run_name>
 - **Length**: keep `--max-length` equal in `select_candidates.py`, `export_sft.py` and `train_sft.py`. The default is 12288.
 - **Liger**: the Liger kernel is required. With a 248k vocabulary, disabling it costs about 42 GiB at batch size 1.
 
+## GRPO
+
+`grpo/` continues from the SFT model with GRPO (TRL `GRPOTrainer`). The policy generates
+rollouts in the same three-tool loop through a vLLM server. A fresh LoRA adapter is trained on
+one GPU and loaded into the server on the other after every optimizer step; with the adapter
+disabled, the start model is the KL reference. The published model is checkpoint 300 of a run
+stopped after 325 steps (32 findings x 8 rollouts per step).
+
+**Reward.** The terminal cause of each episode sets a deterministic score
+(`rewards/rewards.py`): −0.30 to −0.05 for an episode that ends without an accepted patch,
+and for an accepted patch 1.0 minus penalties for verifier rejections, edit errors, protocol
+errors, nudges and long episodes. An accepted patch then goes to an LLM judge that decides
+whether a SAST re-scan would still report the finding: `pass` scores 1.0 and `fail` 0.5, each
+minus at most 0.2 of those penalties (`rewards/hybrid.py`). Some rollouts stay unscored and do
+not enter the update: a connection failure, an unsupported input, an internal error other than
+`model_protocol_error`, and an accepted patch whose judge call fails (`failure_policy: exclude`).
+GRPO-LEAD length shaping (`rewards/length.py`) and difficulty weighting of the advantages
+(`training/difficulty.py`) apply during training only.
+
+### The agent harness is not included
+
+The tool loop, its prompts, the patch verifier and the language rules belong to a separate,
+unpublished agent harness. The trainer, the checkpoint evaluation and the readiness tools reach
+it only through the `AgentHarness` protocol in
+[`grpo/src/secllm_grpo/harness/port.py`](grpo/src/secllm_grpo/harness/port.py):
+
+| Member | What the trainer needs |
+|---|---|
+| `system_prompt` | the system prompt of every rollout |
+| `build_initial_message(InitialTask)` | the first user turn, from the finding fields and the target chunks |
+| `resolve_language(CodeLanguageHint)` | the normalized language name, or `UnsupportedLanguageError` |
+| `run_fix_with_trace(request, model, *, wall_clock_seconds, invoke_config)` | run one episode with the given LangChain chat model and return a `FixOutcome`: the response, the verifier attempts, the terminal cause and the loop counters |
+| `chat_model(...)` | an OpenAI-compatible chat model (readiness baseline and checkpoint evaluation) |
+
+The trainer also relies on behaviour the signatures do not show:
+
+- Each episode is recorded through a LangChain callback in `invoke_config`
+  (`harness/trace.py`), so the harness must pass `invoke_config` to every model call and every
+  tool run. Whatever the harness adds between two model calls must be recorded as a tool result,
+  a tool error or a nudge, or the rollout is rejected.
+- A message the harness adds to steer the model carries `additional_kwargs["harness_nudge"] = <int>`.
+- The tools are named `read_code`, `edit_code` and `submit_fix`; any other name counts as a
+  protocol error.
+
+Requests and responses use the models in `harness/contracts.py`. Point the trainer at an
+implementation with `SECLLM_GRPO_HARNESS=<module>:<attribute>` (the module must be importable, for
+example through `PYTHONPATH`), or call `secllm_grpo.harness.port.install_harness()` first.
+[`grpo/tests/fake_harness.py`](grpo/tests/fake_harness.py) is a minimal implementation the tests
+use; it shows the expected behaviour but is not a training harness.
+
+### Environments
+
+```bash
+uv sync --project train/grpo                # -> train/grpo/.venv  (tests, lint, type checks)
+uv sync --project train/grpo/envs/qwen35    # -> runtime: torch cu130, vLLM, TRL, flash-linear-attention
+```
+
+The runtime environment runs both the trainer and the rollout server. It needs Linux, CUDA GPUs
+and an NVIDIA driver of 580 or later (or the cuda-compat 13.0 libraries on `LD_LIBRARY_PATH`).
+The published run used two GPUs with 183 GB each.
+
+### Inputs
+
+| Input | Contents |
+|---|---|
+| start model | the SFT LoRA adapter merged into `Qwen/Qwen3.5-9B` (full weights; the merge tool is not part of this repository). The trainer's `model_path` and the rollout server's `MODEL` must be the same folder |
+| `requests.jsonl` | one request per line, validated by `DatasetRequest` in [`grpo/src/secllm_grpo/data/schemas.py`](grpo/src/secllm_grpo/data/schemas.py). Besides the finding fields of a `data/<lang>/input.jsonl` record, it needs the request envelope (`userId`, `moduleKind`, `requestIdx`, `serviceHost`, `servicePort`, `model`, `provider`) and, in `userRequest`, `APIKEY` (may be empty), `locale`, `checkerId` and `sourceCode`, the target chunks of the file shown in the first turn. `checkerId`, the SAST checker's numeric id, is not in the published `input.jsonl` files. The published run used chunks made by the harness's own chunker |
+| gate receipts | [`grpo/gate/`](grpo/gate/): the seven receipts of the pilot measurement that sized the run (step time, batch size, cost); they hold numbers and hashes only |
+| run decision | a signed decision to train with the gate's numbers; copy [`grpo/gate/decision.template.json`](grpo/gate/decision.template.json), set `author` and `signer_id` (lowercase id, 3–64 characters) and an `issued_at` / `valid_until` window in UTC (`2026-01-01T00:00:00Z`); the trainer refuses an expired decision |
+| session | [`grpo/configs/live/qwen35-9b-sft-lead-pool.json`](grpo/configs/live/qwen35-9b-sft-lead-pool.json), the published run's settings; replace the `/path/to/...` values |
+
+The judge is any OpenAI-compatible server that serves the model named in the session's
+`judge.model` (`qwen3.8-27b` in the published run). Its URL and key come from the environment
+variables named by `judge.api_url_env` and `judge.api_key_env`.
+
+### Run
+
+```bash
+set -a; . train/.env; set +a      # SECLLM_GRPO_HARNESS, JUDGE_API_URL, JUDGE_API_KEY, WANDB_API_KEY
+# Rollout server (second GPU); wait until http://127.0.0.1:18095/v1/models answers.
+MODEL=/path/to/merged-sft-model CUDA_VISIBLE_DEVICES=1 bash train/grpo/configs/serve_rollout.sh &
+# Trainer (first GPU), from train/grpo
+cd train/grpo
+G=gate
+CUDA_VISIBLE_DEVICES=0 TORCHDYNAMO_DISABLE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+PATH="$PWD/envs/qwen35/.venv/bin:$PATH" envs/qwen35/.venv/bin/python -m secllm_grpo.cli.cli run \
+    --preset b4-full --backend trl-grpo \
+    --readiness $G/readiness.json --baseline $G/baseline.json --pilot $G/pilot.json \
+    --calibration $G/calibration.json --measurement $G/measurement.json \
+    --decision /path/to/decision.json --cost-input $G/cost_input.json \
+    --cost-source $G/cost_source.json \
+    --live-session /path/to/session.json --stop-after 325
+```
+
+Checkpoints go to `output_dir` every 20 steps, and only the five most recent are kept
+(`save_total_limit` 5); the served adapters go to `adapter_root`. A
+fresh start (`"fresh_start": true`) needs an empty `output_dir`. To resume, set
+`"fresh_start": false` and add `--resume <output_dir>/checkpoint-<step>`.
+`python -m secllm_grpo.evaluation.checkpoint_eval_cli` evaluates checkpoints through the same
+harness and judge (`--help` lists its options).
+
+Rollout sampling, the judge's verdicts and GPU training are not bitwise reproducible. The data
+order follows from the requests file (example ids hash `checkerId`, the code and the finding
+line), so it matches the published run only with that run's `requests.jsonl`, which is not part
+of this repository.
+
 ## Tests
 
 ```bash
@@ -145,15 +269,19 @@ PYTHONPATH=train/judge/src:train/sft/select:train/sft \
     train/judge/.venv/bin/python -m pytest train/sft/tests/test_sft_select.py -q
 # needs torch/transformers and the cached Qwen3.5-9B tokenizer; pytest is not in the training lock
 cd train/sft && uv run --project .. --with pytest python -m pytest tests/test_srft_masking.py -q
+# GRPO: CPU only, with the fake harness. Skipped without their prerequisites: two tests that
+# need the runtime environment, one that needs transformers, and the seven sampling-parity tests,
+# which need the harness sources (SECLLM_HARNESS_MODELS_SOURCE, SECLLM_HARNESS_CONFIG_SOURCE).
+cd train/grpo && .venv/bin/python -m pytest -q
 ```
 
-CI does not run these tests: they need the two environments above, and `test_srft_masking.py` also
-needs the cached tokenizer. Run both before opening a pull request that changes `train/`
+CI does not run these tests: they need the environments above, and `test_srft_masking.py` also
+needs the cached tokenizer. Run them before opening a pull request that changes `train/`
 (see [CONTRIBUTING.md](../CONTRIBUTING.md#training-code)).
 
 ## Dependencies
 
-Both environments pin every package with hashes in `uv.lock`. Each direct dependency has an intake
+Every environment pins its packages with hashes in `uv.lock`. Each direct dependency has an intake
 record under [docs/evaluation/](../docs/evaluation/POLICY.md), and adding or replacing one needs a
 proposal issue and a record first. The CUDA build of torch installs NVIDIA runtime wheels under
 NVIDIA's own license; they are downloaded at install time and are not part of this repository.

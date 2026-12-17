@@ -63,7 +63,7 @@ SecLLM-Dataset/
     └── community/             # 커뮤니티 트랙: 서드파티 도구로 만든 데이터 (아래 참조)
 ```
 
-저장소에는 이 밖에 `scripts/`(검증기와 원본 코퍼스 다운로드 스크립트)와 `train/`(현재 모델의 SFT 학습 코드,
+저장소에는 이 밖에 `scripts/`(검증기와 원본 코퍼스 다운로드 스크립트)와 `train/`(현재 모델의 SFT·GRPO 학습 코드,
 [학습 코드](#학습-코드) 참조)이 있습니다.
 
 파일 형식은 **JSON Lines** 입니다. 한 줄이 하나의 취약점 인스턴스(JSON 객체)에 해당하며,
@@ -378,10 +378,11 @@ uv run scripts/starcoderdata/download_starcoderdata.py --language java --max-row
 
 ## 학습 코드
 
-[train/](train/README.md)에는 현재 모델의 SFT 단계 코드가 있습니다. `Qwen/Qwen3.5-9B`의 LoRA 미세조정 코드와,
-취약점마다 SAST로 검증된 교사 궤적 하나를 고르는 선별 파이프라인입니다. 교사 궤적, GRPO 단계, 어댑터 병합 단계는
-이 저장소에 없습니다. 실행에는 CUDA GPU와 별도의 Python 환경(`train/uv.lock`, `train/judge/uv.lock`)이 필요하며,
-저장소의 다른 부분은 이 코드에 의존하지 않습니다.
+[train/](train/README.md)에는 현재 모델의 학습 코드가 있습니다. `Qwen/Qwen3.5-9B`의 LoRA 미세조정 코드, 취약점마다
+SAST로 검증된 교사 궤적 하나를 고르는 선별 파이프라인, SFT 다음의 GRPO 단계입니다. 교사 궤적, GRPO 롤아웃을 실행하는
+에이전트 하네스, 어댑터 병합 단계는 이 저장소에 없습니다. GRPO는 [train/README.md](train/README.md#grpo)에 설명한
+인터페이스로 하네스를 연결합니다. 실행에는 CUDA GPU와 별도의 Python 환경(`train/uv.lock`, `train/judge/uv.lock`,
+`train/grpo/uv.lock`, `train/grpo/envs/qwen35/uv.lock`)이 필요하며, 저장소의 다른 부분은 이 코드에 의존하지 않습니다.
 
 ## 인용
 

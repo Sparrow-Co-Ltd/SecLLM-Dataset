@@ -51,6 +51,10 @@ Each release lists the SHA-256 of its data files. Verify with `sha256sum data/ja
   their own Python environments (`train/uv.lock`, `train/judge/uv.lock`). No data file changes
 - Apache-2.0 license for the code under `train/` (`train/LICENSE`, GDR-0003); CC BY 4.0 still covers the dataset only
 - Intake records for the direct Python dependencies of `train/` (`docs/evaluation/intake-*.md`)
+- GRPO training code (`train/grpo/`): rollouts through an agent harness interface (the harness itself is not
+  included), the judge-aware hybrid reward with GRPO-LEAD shaping, the TRL trainer, checkpoint evaluation, the gate
+  receipts of the published run, and two Python environments (`train/grpo/uv.lock`, `train/grpo/envs/qwen35/uv.lock`).
+  The judge package gains the online judge the GRPO reward uses. No data file changes
 
 ### Changed
 

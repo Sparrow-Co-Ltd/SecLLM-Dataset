@@ -95,7 +95,7 @@ table.
 
 ## Training Code
 
-`train/` holds the SFT training code. It is licensed under [Apache-2.0](train/LICENSE), and
+`train/` holds the SFT and GRPO training code. It is licensed under [Apache-2.0](train/LICENSE), and
 contributions to it are accepted under the same license
 ([GDR-0003](docs/decisions/0003-train-code-license.md)).
 
