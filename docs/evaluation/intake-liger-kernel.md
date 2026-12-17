@@ -67,3 +67,4 @@ against PyPI, the GitHub API, and api.scorecard.dev.
 | Date | Result |
 |---|---|
 | 2026-11-10 | First intake record: approve, 82/100 |
+| 2026-12-16 | GRPO runtime `train/grpo/envs/qwen35/uv.lock` (proposed, pending review): `0.8.2`; tag `v0.8.2` resolves to commit `000be60929938fd1358e03524c6ab398b6d421bd`; released 2026-08-18; PyPI lists no advisory for 0.8.2; latest release 0.8.6. The GRPO code uses `LigerFusedLinearGRPOLoss` from `liger_kernel.chunked_loss.grpo_loss`. Transitive licenses outside the Allowed class: the CUDA 13 set in the 2026-12-16 row of [intake-torch.md](intake-torch.md); liger-kernel adds none. Decision for `0.8.1` unchanged |

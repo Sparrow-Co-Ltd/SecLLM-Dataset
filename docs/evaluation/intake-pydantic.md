@@ -63,3 +63,4 @@ against PyPI, the GitHub API, and api.scorecard.dev.
 | Date | Result |
 |---|---|
 | 2026-11-10 | First intake record: approve, 89/100 |
+| 2026-12-16 | Same version `2.12.5` as a direct dependency of the GRPO package (`train/grpo/uv.lock`) and runtime (`train/grpo/envs/qwen35/uv.lock`), proposed, pending review: typed contracts across `secllm_grpo`, imported by 64 source and test files. PyPI still lists no advisory for 2.12.5; latest release 2.14.4; OpenSSF Scorecard 6.8 (2026-11-30). Transitive licenses outside the Allowed class: none. Decision unchanged |

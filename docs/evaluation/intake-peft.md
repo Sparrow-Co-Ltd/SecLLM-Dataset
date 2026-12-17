@@ -64,3 +64,4 @@ against PyPI, the GitHub API, and api.scorecard.dev.
 | Date | Result |
 |---|---|
 | 2026-11-10 | First intake record: approve, 88/100 |
+| 2026-12-16 | Same version `0.20.0` in the GRPO runtime `train/grpo/envs/qwen35/uv.lock` (proposed, pending review): `LoraConfig` for the fresh LoRA of the GRPO policy. PyPI still lists no advisory for 0.20.0; latest release 0.22.0. Through torch it brings the CUDA 13 set in the 2026-12-16 row of [intake-torch.md](intake-torch.md); peft adds none. Decision unchanged |

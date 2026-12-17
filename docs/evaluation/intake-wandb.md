@@ -68,3 +68,4 @@ against PyPI, the GitHub API, and api.scorecard.dev.
 | Date | Result |
 |---|---|
 | 2026-11-10 | First intake record: approve with conditions, 83/100 |
+| 2026-12-16 | GRPO runtime `train/grpo/envs/qwen35/uv.lock` (proposed, pending review): `0.29.0`; tag `v0.29.0` resolves to commit `7872fd9d9f86ca5c50617e19cb168122b7f95948`; released 2026-08-26; PyPI lists no advisory for 0.29.0; latest release 0.31.3. The GRPO code reports trainer metrics (`report_to`) and checkpoint evaluation scores and curves; conditions 1 and 2 apply as they are, and condition 3 also needs the GRPO documentation to cover `WANDB_MODE`. New transitive packages: `opentelemetry-api` 1.44.0 (Apache-2.0; PyPI lists 2 advisories, fixed in 1.45.2) and `xxhash` (BSD-2-Clause). Transitive licenses outside the Allowed class: `certifi` (MPL-2.0), unchanged. Decision for `0.28.1` unchanged |
