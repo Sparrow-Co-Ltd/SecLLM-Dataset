@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "runtime_kind": "local_package",
+  "profile": "qwen35",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "python_version": "3.12",
+  "packages": [
+    {"distribution": "secllm-grpo", "version": "0.1.0"},
+    {"distribution": "trl", "version": "1.12.0"},
+    {"distribution": "peft", "version": "0.20.0"},
+    {"distribution": "transformers", "version": "5.15.0"},
+    {"distribution": "torch", "version": "2.13.0+cu130"},
+    {"distribution": "vllm", "version": "0.27.1"},
+    {"distribution": "liger-kernel", "version": "0.8.2"}
+  ]
+}

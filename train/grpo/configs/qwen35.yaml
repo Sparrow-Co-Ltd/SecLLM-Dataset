@@ -1,0 +1,18 @@
+{
+  "schema_version": "secllm-model-preset.v1",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "model_revision": "qwen35-production-revision",
+  "sampling_profile": "train_explore_qwen35",
+  "fresh_lora": true,
+  "lora_rank": 32,
+  "lora_alpha": 64,
+  "loss_type": "dapo",
+  "beta": 0.005,
+  "scale_rewards": "none",
+  "reference_mode": "adapter_disabled_base",
+  "sync_ref_model": false,
+  "gradient_checkpointing": true,
+  "auto_find_batch_size": false,
+  "save_steps": 20,
+  "maximum_step_cap": 394
+}

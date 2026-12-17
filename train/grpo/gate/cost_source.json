@@ -1,0 +1,11 @@
+{
+  "schema_version": "secllm-fixed-cost-source.v1",
+  "baseline_sha256": "8b0f9825d4163d1afc01b91da84874832694c935e427c81b5410749d84e4b079",
+  "derivation": "measured_session_wall_clock_and_throughput",
+  "concurrency": 4,
+  "baseline_elapsed_seconds": 2410.6,
+  "checkpoint_evaluation_seconds": 1205.3,
+  "final_evaluation_seconds": 2410.6,
+  "production_shadow_seconds": 2410.6,
+  "model_load_switch_seconds": 3.7
+}

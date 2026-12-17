@@ -1,0 +1,69 @@
+{
+  "schema_version": "secllm-live-session.v1",
+  "model_path": "/path/to/merged-sft-model",
+  "rollout_endpoint": "http://127.0.0.1:18095/v1/chat/completions",
+  "identity": {
+    "model_id": "Qwen/Qwen3.5-9B",
+    "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "runtime_fingerprint": "vllm==0.27.1;trl==1.12.0;mode=server",
+    "runtime_digest": "dadc630c6b8c01a9a5e84343c358c1aec05e2869c585a91dfd7ce70588d55387",
+    "sampling_profile": "train_explore_qwen35",
+    "sampling_fingerprint": "940952db714a81499d26aadb4df3b2d4c48e4298a61ef2800c8e8e67acbff6f8",
+    "sampling_revision": "train-explore-qwen35-r9",
+    "weight_fingerprint": "base-adapter-absent-r9",
+    "tokenizer_fingerprint": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "eos_token_ids": [
+      248046,
+      248044
+    ]
+  },
+  "requests_path": "/path/to/requests.jsonl",
+  "output_dir": "/path/to/runs/qwen35-9b-grpo-sft-lead-pool",
+  "run_name": "qwen35-9b-grpo-sft-lead-pool",
+  "wall_clock_seconds": 300.0,
+  "row_timeout_seconds": 3600.0,
+  "adapter_root": "/path/to/runs/qwen35-9b-grpo-sft-lead-pool/served",
+  "max_concurrency": 16,
+  "rollout_max_attempts": 2,
+  "judge_transport_retries": 2,
+  "measured_completion_p99": 10240,
+  "server_runtime": "vllm==0.27.1;trl==1.12.0;mode=server",
+  "wandb_dir": "/path/to/runs/wandb",
+  "reward_mode": "hybrid",
+  "fresh_start": true,
+  "kl_diagnostics": true,
+  "kl_repro": true,
+  "judge": {
+    "model": "qwen3.8-27b",
+    "model_revision": "qwen38-27b-hybrid-v1",
+    "prompt_version": "judge-prompt",
+    "cache_path": "/path/to/runs/qwen35-9b-grpo-sft-lead-pool/judge-cache",
+    "concurrency": 4,
+    "timeout_seconds": 120.0,
+    "max_attempts": 2,
+    "failure_policy": "exclude",
+    "api_url_env": "JUDGE_API_URL",
+    "api_key_env": "JUDGE_API_KEY",
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5,
+      "repetition_penalty": 1.0
+    }
+  },
+  "length_shaping": {
+    "alpha": 0.05,
+    "sigma_floor": 0.1
+  },
+  "difficulty_weighting": {
+    "low": 0.4,
+    "high": 1.5,
+    "pivot": 0.75,
+    "steepness": 10.0,
+    "renormalize": true,
+    "nudged_positive_cap": 1.0
+  },
+  "padding_trim": true
+}

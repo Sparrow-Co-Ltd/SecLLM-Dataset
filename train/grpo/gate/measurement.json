@@ -1,0 +1,220 @@
+{
+  "schema_version": "secllm-cost-report.v1",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "gpu_count": 2,
+  "warmup_steps": 1,
+  "measured_steps": 10,
+  "step_time_p50_seconds": 1607.2240000000002,
+  "bootstrap_upper_mean_step_seconds": 1612.6797000000001,
+  "timeout_rate": 0.0,
+  "successful_trajectories_per_second": 0.1588538035405918,
+  "generated_tokens_per_second": 112.2405100096874,
+  "cost_input_sha256": "48d8a25b702bb1a27f6c2de5cea726b38b41ad9d7abd79b88a53d5b1abea911b",
+  "fixed_timing_receipt_sha256": "7ec66d92fea746683f7580db47c484d94d16281dcc0844eeb522d2e3c7740e41",
+  "projections": [
+    {
+      "max_steps": 218,
+      "groups_per_step": 32,
+      "checkpoint_evaluations": 10,
+      "phases": [
+        {
+          "name": "baseline_g8",
+          "occurrences": 1,
+          "rollout_count": 2520,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 2410.6,
+          "upper_elapsed_seconds": 2410.6,
+          "p50_gpu_hours": 1.339222222222222,
+          "upper_gpu_hours": 1.339222222222222
+        },
+        {
+          "name": "pilot_g8",
+          "occurrences": 1,
+          "rollout_count": 1280,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 14109.0,
+          "upper_elapsed_seconds": 14109.0,
+          "p50_gpu_hours": 7.838333333333333,
+          "upper_gpu_hours": 7.838333333333333
+        },
+        {
+          "name": "calibration_warmup_g32",
+          "occurrences": 1,
+          "rollout_count": 256,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 1641.401,
+          "upper_elapsed_seconds": 1641.401,
+          "p50_gpu_hours": 0.9118894444444445,
+          "upper_gpu_hours": 0.9118894444444445
+        },
+        {
+          "name": "calibration_measured_g32",
+          "occurrences": 1,
+          "rollout_count": 2560,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 16071.381000000001,
+          "upper_elapsed_seconds": 16071.381000000001,
+          "p50_gpu_hours": 8.928545000000002,
+          "upper_gpu_hours": 8.928545000000002
+        },
+        {
+          "name": "training_g32",
+          "occurrences": 1,
+          "rollout_count": 55808,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 350374.83200000005,
+          "upper_elapsed_seconds": 351564.1746,
+          "p50_gpu_hours": 194.65268444444447,
+          "upper_gpu_hours": 195.31343033333334
+        },
+        {
+          "name": "checkpoint_evaluation_g4",
+          "occurrences": 10,
+          "rollout_count": 12600,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 12053.0,
+          "upper_elapsed_seconds": 12053.0,
+          "p50_gpu_hours": 6.696111111111111,
+          "upper_gpu_hours": 6.696111111111111
+        },
+        {
+          "name": "final_evaluation_g8",
+          "occurrences": 1,
+          "rollout_count": 2520,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 2410.6,
+          "upper_elapsed_seconds": 2410.6,
+          "p50_gpu_hours": 1.339222222222222,
+          "upper_gpu_hours": 1.339222222222222
+        },
+        {
+          "name": "production_shadow_g8",
+          "occurrences": 1,
+          "rollout_count": 2520,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 2410.6,
+          "upper_elapsed_seconds": 2410.6,
+          "p50_gpu_hours": 1.339222222222222,
+          "upper_gpu_hours": 1.339222222222222
+        },
+        {
+          "name": "model_load_switch",
+          "occurrences": 1,
+          "rollout_count": 0,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 3.7,
+          "upper_elapsed_seconds": 3.7,
+          "p50_gpu_hours": 0.0020555555555555557,
+          "upper_gpu_hours": 0.0020555555555555557
+        }
+      ],
+      "total_rollouts": 80064,
+      "p50_elapsed_seconds": 401485.11400000006,
+      "upper_elapsed_seconds": 402674.45660000003,
+      "p50_gpu_hours": 223.0472855555556,
+      "upper_gpu_hours": 223.70803144444446
+    },
+    {
+      "max_steps": 300,
+      "groups_per_step": 32,
+      "checkpoint_evaluations": 15,
+      "phases": [
+        {
+          "name": "baseline_g8",
+          "occurrences": 1,
+          "rollout_count": 2520,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 2410.6,
+          "upper_elapsed_seconds": 2410.6,
+          "p50_gpu_hours": 1.339222222222222,
+          "upper_gpu_hours": 1.339222222222222
+        },
+        {
+          "name": "pilot_g8",
+          "occurrences": 1,
+          "rollout_count": 1280,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 14109.0,
+          "upper_elapsed_seconds": 14109.0,
+          "p50_gpu_hours": 7.838333333333333,
+          "upper_gpu_hours": 7.838333333333333
+        },
+        {
+          "name": "calibration_warmup_g32",
+          "occurrences": 1,
+          "rollout_count": 256,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 1641.401,
+          "upper_elapsed_seconds": 1641.401,
+          "p50_gpu_hours": 0.9118894444444445,
+          "upper_gpu_hours": 0.9118894444444445
+        },
+        {
+          "name": "calibration_measured_g32",
+          "occurrences": 1,
+          "rollout_count": 2560,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 16071.381000000001,
+          "upper_elapsed_seconds": 16071.381000000001,
+          "p50_gpu_hours": 8.928545000000002,
+          "upper_gpu_hours": 8.928545000000002
+        },
+        {
+          "name": "training_g32",
+          "occurrences": 1,
+          "rollout_count": 76800,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 482167.20000000007,
+          "upper_elapsed_seconds": 483803.91000000003,
+          "p50_gpu_hours": 267.8706666666667,
+          "upper_gpu_hours": 268.77995000000004
+        },
+        {
+          "name": "checkpoint_evaluation_g4",
+          "occurrences": 15,
+          "rollout_count": 18900,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 18079.5,
+          "upper_elapsed_seconds": 18079.5,
+          "p50_gpu_hours": 10.044166666666667,
+          "upper_gpu_hours": 10.044166666666667
+        },
+        {
+          "name": "final_evaluation_g8",
+          "occurrences": 1,
+          "rollout_count": 2520,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 2410.6,
+          "upper_elapsed_seconds": 2410.6,
+          "p50_gpu_hours": 1.339222222222222,
+          "upper_gpu_hours": 1.339222222222222
+        },
+        {
+          "name": "production_shadow_g8",
+          "occurrences": 1,
+          "rollout_count": 2520,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 2410.6,
+          "upper_elapsed_seconds": 2410.6,
+          "p50_gpu_hours": 1.339222222222222,
+          "upper_gpu_hours": 1.339222222222222
+        },
+        {
+          "name": "model_load_switch",
+          "occurrences": 1,
+          "rollout_count": 0,
+          "gpu_count": 2,
+          "p50_elapsed_seconds": 3.7,
+          "upper_elapsed_seconds": 3.7,
+          "p50_gpu_hours": 0.0020555555555555557,
+          "upper_gpu_hours": 0.0020555555555555557
+        }
+      ],
+      "total_rollouts": 107356,
+      "p50_elapsed_seconds": 539303.9820000001,
+      "upper_elapsed_seconds": 540940.692,
+      "p50_gpu_hours": 299.61332333333337,
+      "upper_gpu_hours": 300.52260666666666
+    }
+  ]
+}

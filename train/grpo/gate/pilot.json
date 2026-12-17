@@ -1,0 +1,13 @@
+{
+  "schema_version": "secllm-live-pilot.v1",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "readiness_sha256": "001cf95c2c3e54323451c87a86d686a4849a0547b5ddc7ac2b7a4fc2afa90c6f",
+  "baseline_sha256": "8b0f9825d4163d1afc01b91da84874832694c935e427c81b5410749d84e4b079",
+  "optimizer_steps": 20,
+  "groups_per_step": 8,
+  "trajectories_per_step": 64,
+  "finite_metrics": true,
+  "policy_sync_current": true,
+  "reward_variance": true,
+  "elapsed_seconds": 14109.0
+}
