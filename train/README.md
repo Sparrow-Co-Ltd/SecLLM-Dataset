@@ -177,9 +177,24 @@ GRPO-LEAD length shaping (`rewards/length.py`) and difficulty weighting of the a
 
 ### The agent harness is not included
 
-The tool loop, its prompts, the patch verifier and the language rules belong to a separate,
-unpublished agent harness. The trainer, the checkpoint evaluation and the readiness tools reach
-it only through the `AgentHarness` protocol in
+The tool loop, its prompts, the patch verifier and the language rules belong to a separate agent
+harness. Its implementation is not published. In outline, one episode is a LangChain
+tool-calling loop over the code of one finding:
+
+- The system prompt holds the fix rules. The first user turn carries the finding metadata, the
+  checker description, the SAST trace, the code chunks around the reported line and the
+  checker's unsafe and safe examples.
+- `read_code(offset, limit)` pages through the file with line numbers. `edit_code(old_string,
+  new_string)` replaces one span, trying an exact match before tolerant matches.
+  `submit_fix(desc)` submits the edits: the harness turns them into `codeModifications`, and a
+  verifier checks their shape, applies them and rejects a patch that adds syntax errors. A
+  rejection goes back to the model, up to three attempts.
+- Limits end an episode early (25 model turns, the session's `wall_clock_seconds`, 5 failed edits
+  in a row), and a turn without a tool call gets a nudge, at most twice. The terminal cause
+  (`pass`, `budget_exhausted`, `edit_exhausted`, `wall_clock`, ...) feeds the reward.
+
+The trainer, the checkpoint evaluation and the readiness tools reach the harness only through the
+`AgentHarness` protocol in
 [`grpo/src/secllm_grpo/harness/port.py`](grpo/src/secllm_grpo/harness/port.py):
 
 | Member | What the trainer needs |
@@ -205,6 +220,12 @@ implementation with `SECLLM_GRPO_HARNESS=<module>:<attribute>` (the module must 
 example through `PYTHONPATH`), or call `secllm_grpo.harness.port.install_harness()` first.
 [`grpo/tests/fake_harness.py`](grpo/tests/fake_harness.py) is a minimal implementation the tests
 use; it shows the expected behaviour but is not a training harness.
+
+To train with another harness, implement the protocol with the three tools, a verifier and
+limits like the ones above, keep the behaviour listed above, and set `SECLLM_GRPO_HARNESS` before
+the run below. The trainer, the reward and the data order stay the same, but the prompts, the
+edit matching and the verifier shape every rollout: the published run's numbers are reproducible
+only with the original harness.
 
 ### Environments
 
