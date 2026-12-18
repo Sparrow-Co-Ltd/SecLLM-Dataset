@@ -1,0 +1,28 @@
+{
+  "schema_version": "secllm-cost-input.v1",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "pilot_steps": 20,
+  "baseline_elapsed_seconds": 2410.6,
+  "pilot_elapsed_seconds": 14109.0,
+  "warmup_elapsed_seconds": 1641.401,
+  "measured_step_seconds": [
+    1607.056,
+    1607.392,
+    1618.179,
+    1603.544,
+    1613.694,
+    1606.242,
+    1597.563,
+    1583.386,
+    1624.583,
+    1609.742
+  ],
+  "checkpoint_evaluation_seconds": 1205.3,
+  "final_evaluation_seconds": 2410.6,
+  "production_shadow_seconds": 2410.6,
+  "model_load_switch_seconds": 3.7,
+  "successful_calibration_trajectories": 2553,
+  "calibration_timeouts": 0,
+  "generated_calibration_tokens": 1803860,
+  "gpu_count": 2
+}

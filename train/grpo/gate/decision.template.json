@@ -1,0 +1,15 @@
+{
+  "schema_version": "secllm-run-decision.v1",
+  "calibration_status": "validated",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "measurement_sha256": "ca3746361815ceb20a5786c91116eb88e30f9878582e639283971c8e5abfd1f0",
+  "selected_max_steps": 394,
+  "groups_per_step": 32,
+  "warmup_steps": 1,
+  "measured_steps": 10,
+  "rationale": "GRPO-LEAD run on the merged SFT model with the recorded gate receipts; stopped after 325 of the 394 planned steps.",
+  "author": "<your-id>",
+  "issued_at": "<YYYY-MM-DDTHH:MM:SSZ>",
+  "valid_until": "<YYYY-MM-DDTHH:MM:SSZ>",
+  "signer_id": "<your-id>"
+}

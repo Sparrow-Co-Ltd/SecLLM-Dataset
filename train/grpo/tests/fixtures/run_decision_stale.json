@@ -1,0 +1,15 @@
+{
+  "schema_version": "secllm-run-decision.v1",
+  "calibration_status": "validated",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "measurement_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "selected_max_steps": 218,
+  "groups_per_step": 32,
+  "warmup_steps": 1,
+  "measured_steps": 10,
+  "rationale": "Measured cost fits the approved training window.",
+  "author": "training-operator",
+  "issued_at": "2026-09-02T00:00:00Z",
+  "valid_until": "2026-09-02T00:00:01Z",
+  "signer_id": "local-calibration-gate"
+}

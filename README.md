@@ -65,7 +65,7 @@ SecLLM-Dataset/
 ```
 
 The repository also holds `scripts/` (the validator and the upstream corpus download scripts) and `train/`
-(the SFT training code of the current model, see [Training code](#training-code)).
+(the SFT and GRPO training code of the current model, see [Training code](#training-code)).
 
 Files are **JSON Lines**: one line is one vulnerability instance (a JSON object).
 Each record pairs vulnerability information (`input`) with a patch that fixes it (`output`).
@@ -381,10 +381,13 @@ uv run scripts/starcoderdata/download_starcoderdata.py --language java --max-row
 
 ## Training code
 
-[train/](train/README.md) holds the code of the SFT stage of the current model: LoRA fine-tuning of `Qwen/Qwen3.5-9B`
-and the pipeline that selects one SAST-verified teacher trajectory per finding. The teacher trajectories, the GRPO
-stage, and the adapter merge step are not in this repository. The code needs a CUDA GPU and its own Python
-environments (`train/uv.lock`, `train/judge/uv.lock`); nothing else in the repository depends on it.
+[train/](train/README.md) holds the training code of the current model: LoRA fine-tuning of `Qwen/Qwen3.5-9B`, the
+pipeline that selects one SAST-verified teacher trajectory per finding, the GRPO stage that follows SFT, and the
+scripts that merge the adapters into full weights. The teacher trajectories and the agent harness that runs GRPO
+rollouts are not in this repository; GRPO reaches the harness through an interface documented in
+[train/README.md](train/README.md#grpo).
+The code needs CUDA GPUs and its own Python environments (`train/uv.lock`, `train/judge/uv.lock`,
+`train/grpo/uv.lock`, `train/grpo/envs/qwen35/uv.lock`); nothing else in the repository depends on it.
 
 ## Citation
 

@@ -1,0 +1,6 @@
+artifacts/trajectories-local/
+artifacts/runs-local/
+artifacts/cost-local/
+wandb/
+.runtime/
+.venv/

@@ -16,9 +16,17 @@ how it checks itself before a release (release readiness). Records live in this 
 | [intake-liger-kernel.md](intake-liger-kernel.md) | Intake | Python package, training |
 | [intake-wandb.md](intake-wandb.md) | Intake | Python package, training |
 | [intake-matplotlib.md](intake-matplotlib.md) | Intake | Python package, training (rejected: to be removed) |
+| [intake-safetensors.md](intake-safetensors.md) | Intake | Python package, training (merge scripts; proposed, pending review) |
+| [intake-huggingface-hub.md](intake-huggingface-hub.md) | Intake | Python package, training (merge scripts; proposed, pending review) |
 | [intake-httpx.md](intake-httpx.md) | Intake | Python package, judge |
 | [intake-pydantic.md](intake-pydantic.md) | Intake | Python package, judge |
 | [intake-tree-sitter.md](intake-tree-sitter.md) | Intake | Python package, judge (with the 7 grammar packages) |
+| [intake-trl.md](intake-trl.md) | Intake | Python package, GRPO (proposed, pending review) |
+| [intake-vllm.md](intake-vllm.md) | Intake | Python package, GRPO (proposed, pending review: postpone) |
+| [intake-flash-linear-attention.md](intake-flash-linear-attention.md) | Intake | Python package, GRPO (with fla-core; proposed, pending review) |
+| [intake-numpy.md](intake-numpy.md) | Intake | Python package, GRPO (proposed, pending review) |
+| [intake-langchain-core.md](intake-langchain-core.md) | Intake | Python package, GRPO (proposed, pending review) |
+| [intake-httpx2.md](intake-httpx2.md) | Intake | Python package, GRPO (with httpcore2; proposed, pending review) |
 | [release-readiness-v1.0.0.md](release-readiness-v1.0.0.md) | Release | This dataset, 1.0.0 |
 
 To request an evaluation, use the
@@ -26,8 +34,11 @@ To request an evaluation, use the
 Adding a new external component (a dataset, tool, GitHub Action, or Python package) is a Significant
 decision under [GOVERNANCE.md](../../GOVERNANCE.md#4-decision-levels) and needs an intake record first.
 
-**Python packages.** The training code under `train/` has two environments, `train/pyproject.toml`
-and `train/judge/pyproject.toml`, each with a `uv.lock` that pins every package with hashes.
+**Python packages.** The training code under `train/` has four environments, each with a `uv.lock`
+that pins every package with hashes: `train/pyproject.toml` (SFT), `train/judge/pyproject.toml`
+(judge), `train/grpo/pyproject.toml` (the GRPO package, used for its tests and type checks), and
+`train/grpo/envs/qwen35/pyproject.toml` (the GRPO runtime, which installs the GRPO package together
+with torch, vLLM, and TRL).
 
 - Each **direct dependency** listed under `dependencies` needs an intake record. Packages that one
   upstream publishes for one purpose can share a record as companion components (for example the
@@ -107,7 +118,7 @@ A license that is in none of these classes (for example a project-specific licen
   the same major version is reviewed in the pull request, a new major version needs a
   re-evaluation. For a transitive dependency, the pull request review checks the changelog and that
   the license is still in the Allowed class, also for a new major version.
-- A pull request that changes `train/uv.lock` or `train/judge/uv.lock` is checked with
+- A pull request that changes a `uv.lock` file under `train/` is checked with
   `uv lock --check --project <dir>` and by running the `train/` tests locally, because CI does not
   run them.
 - Each re-check adds a dated line to the "Evaluation history" of the record.
@@ -133,8 +144,8 @@ containment and are removed in the next release ([SECURITY.md](../../SECURITY.md
 ## 5. SBOM
 
 The repository's software dependencies are the GitHub Actions in `.github/workflows/` and the Python
-packages locked in `train/uv.lock` and `train/judge/uv.lock`. The GitHub dependency graph reads all
-three, so the export below covers them. At each release:
+packages locked in the four `uv.lock` files under `train/`. The GitHub dependency graph reads all of
+them, so the export below covers them. At each release:
 
 1. Export the SPDX 2.3 SBOM from the GitHub dependency graph:
    `gh api repos/Sparrow-Co-Ltd/SecLLM-Dataset/dependency-graph/sbom --jq .sbom > secllm-dataset-vX.Y.Z.spdx.json`

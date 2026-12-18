@@ -1,0 +1,30 @@
+{
+  "schema_version": "secllm-live-calibration.v1",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "readiness_sha256": "001cf95c2c3e54323451c87a86d686a4849a0547b5ddc7ac2b7a4fc2afa90c6f",
+  "baseline_sha256": "8b0f9825d4163d1afc01b91da84874832694c935e427c81b5410749d84e4b079",
+  "pilot_sha256": "ba214e6b6b96628d01a6f48d70b7e5bae584f0e3943c0aecb8cf48bee71f9d0a",
+  "groups_per_step": 32,
+  "trajectories_per_step": 256,
+  "warmup_steps": 1,
+  "warmup_excluded": true,
+  "warmup_elapsed_seconds": 1641.401,
+  "measured_step_seconds": [
+    1607.056,
+    1607.392,
+    1618.179,
+    1603.544,
+    1613.694,
+    1606.242,
+    1597.563,
+    1583.386,
+    1624.583,
+    1609.742
+  ],
+  "successful_trajectories": 2553,
+  "timeouts": 0,
+  "generated_tokens": 1803860,
+  "finite_metrics": true,
+  "policy_sync_current": true,
+  "reward_variance": true
+}

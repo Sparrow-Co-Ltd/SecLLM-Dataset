@@ -1,0 +1,701 @@
+{
+  "schema_version": "secllm-readiness-manifest.v1",
+  "status": "training_ready",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "measured_at": "2026-09-04T13:39:25.300450Z",
+  "prior_gates": {
+    "historical_compatibility": true,
+    "reward_contract": true,
+    "rollout_contract": true,
+    "trainer_contract": true,
+    "artifact_contract": true,
+    "evidence_sha256": "30e54e7490cabf41597da524523b2779582a6c4882e8eaf52ad2acf030319dd7"
+  },
+  "model_sha256": "26d3539b516be613f39563617cb9d33b3f83d401298125be392c80cefb8f7fe5",
+  "data_sha256": "f0751e9691fb5ba48a81870321a32614eace4855d4b6842cee5fbb5d4c91f629",
+  "runtime_sha256": "18a611c8c1537294c5553e46896f7c80e6725ce8083232fe6b8179a6af5179ff",
+  "sampling_sha256": "940952db714a81499d26aadb4df3b2d4c48e4298a61ef2800c8e8e67acbff6f8",
+  "parity": {
+    "prompt_count": 32,
+    "group_size": 8,
+    "trajectory_count": 256,
+    "timeout_rate": 0.0,
+    "timeout_rate_max": 0.01,
+    "completion_p99": 1950.0,
+    "wall_clock_p99_seconds": 11.049206736497581,
+    "exact_token_ids": true,
+    "exact_logprobs": true,
+    "exact_eos": true,
+    "sampling_payload_matches": true
+  },
+  "phase_peaks": [
+    {
+      "phase": "load",
+      "peak_mib": 17300
+    },
+    {
+      "phase": "generate",
+      "peak_mib": 163538
+    },
+    {
+      "phase": "logprob",
+      "peak_mib": 66608
+    },
+    {
+      "phase": "backward",
+      "peak_mib": 66608
+    },
+    {
+      "phase": "optimizer",
+      "peak_mib": 67512
+    },
+    {
+      "phase": "sync",
+      "peak_mib": 17300
+    }
+  ],
+  "safety_margin_mib": 8192,
+  "selected_batch_size": 4,
+  "automatic_fallback": false,
+  "optimizer_step": {
+    "completed": true,
+    "finite_loss": true
+  },
+  "baseline": {
+    "run_id": "qwen35-base-g8-todo15",
+    "g8_sha256": "240922004de6983a23b5b7681ffce126967cec8346efc3d7d7065e4e5b10e0ec",
+    "g4_sha256": "5b48fddf99dbad36de85393b47d758dd4759f2fb6c56f3c205e3f984e601c148",
+    "g8": {
+      "group_size": 8,
+      "prompt_count": 315,
+      "trajectory_count": 2520,
+      "rates": [
+        {
+          "name": "missing_tool_calls",
+          "count": 0,
+          "valid_denominator": 7847,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "malformed_tool_calls",
+          "count": 0,
+          "valid_denominator": 7847,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "unknown_tool_calls",
+          "count": 0,
+          "valid_denominator": 7847,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "denied_tool_calls",
+          "count": 0,
+          "valid_denominator": 7847,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "tool_argument_parse_errors",
+          "count": 0,
+          "valid_denominator": 7847,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "edit_calls",
+          "count": 3283,
+          "valid_denominator": 2520,
+          "rate": 1.3027777777777778,
+          "diagnostic_only": false
+        },
+        {
+          "name": "edit_errors",
+          "count": 115,
+          "valid_denominator": 3283,
+          "rate": 0.035028936947913494,
+          "diagnostic_only": false
+        },
+        {
+          "name": "submit_calls",
+          "count": 2584,
+          "valid_denominator": 2520,
+          "rate": 1.0253968253968253,
+          "diagnostic_only": false
+        },
+        {
+          "name": "verifier_rejections",
+          "count": 72,
+          "valid_denominator": 2584,
+          "rate": 0.02786377708978328,
+          "diagnostic_only": false
+        },
+        {
+          "name": "nudges",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "turn_cap_hits",
+          "count": 2,
+          "valid_denominator": 2520,
+          "rate": 0.0007936507936507937,
+          "diagnostic_only": false
+        },
+        {
+          "name": "stable_at_1",
+          "count": 2512,
+          "valid_denominator": 2520,
+          "rate": 0.9968253968253968,
+          "diagnostic_only": false
+        },
+        {
+          "name": "timeouts",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "exhaustion",
+          "count": 8,
+          "valid_denominator": 2520,
+          "rate": 0.0031746031746031746,
+          "diagnostic_only": false
+        },
+        {
+          "name": "protocol_tool_breakage",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "protocol_nudge",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/pass",
+          "count": 2512,
+          "valid_denominator": 2520,
+          "rate": 0.9968253968253968,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/budget_exhausted",
+          "count": 2,
+          "valid_denominator": 2520,
+          "rate": 0.0007936507936507937,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/edit_exhausted",
+          "count": 4,
+          "valid_denominator": 2520,
+          "rate": 0.0015873015873015873,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/wall_clock",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/recursion_limit",
+          "count": 2,
+          "valid_denominator": 2520,
+          "rate": 0.0007936507936507937,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/agent_stop",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/connection_error",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/internal_error",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/unsupported_input",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/protocol_error",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/protocol_broken",
+          "count": 0,
+          "valid_denominator": 2520,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "edit_failure/ambiguous",
+          "count": 26,
+          "valid_denominator": 3283,
+          "rate": 0.007919585744745659,
+          "diagnostic_only": true
+        },
+        {
+          "name": "edit_failure/noop",
+          "count": 29,
+          "valid_denominator": 3283,
+          "rate": 0.008833384099908621,
+          "diagnostic_only": true
+        },
+        {
+          "name": "edit_failure/not_found",
+          "count": 60,
+          "valid_denominator": 3283,
+          "rate": 0.018275967103259214,
+          "diagnostic_only": true
+        }
+      ],
+      "model_turns": {
+        "mean": 3.113888888888889,
+        "p50": 3.0,
+        "p95": 6.0,
+        "p99": 10.0
+      },
+      "completion_length": {
+        "mean": 693.7269841269841,
+        "p50": 569.5,
+        "p95": 1324.2499999999986,
+        "p99": 2620.5499999999915
+      },
+      "wall_clock": {
+        "mean": 3.796657504499077,
+        "p50": 3.115818866994232,
+        "p95": 7.207486932771267,
+        "p99": 13.081620533978555
+      },
+      "reward": {
+        "scored": 2520,
+        "none_exclusions": 0,
+        "mean": 0.9880863095238095,
+        "p50": 1.0,
+        "p95": 1.0,
+        "p99": 1.0,
+        "positive_variance_groups": 122,
+        "component_metrics": [
+          {
+            "name": "edit",
+            "total": -6.16,
+            "valid_denominator": 2512,
+            "mean": -0.0024522292993630576
+          },
+          {
+            "name": "nudge",
+            "total": 0.0,
+            "valid_denominator": 2512,
+            "mean": 0.0
+          },
+          {
+            "name": "protocol",
+            "total": 0.0,
+            "valid_denominator": 2512,
+            "mean": 0.0
+          },
+          {
+            "name": "terminal",
+            "total": 2510.0,
+            "valid_denominator": 2520,
+            "mean": 0.996031746031746
+          },
+          {
+            "name": "turn",
+            "total": -7.562500000000001,
+            "valid_denominator": 2512,
+            "mean": -0.003010549363057325
+          },
+          {
+            "name": "verifier",
+            "total": -6.300000000000001,
+            "valid_denominator": 2512,
+            "mean": -0.0025079617834394908
+          }
+        ]
+      }
+    },
+    "g4": {
+      "group_size": 4,
+      "prompt_count": 315,
+      "trajectory_count": 1260,
+      "rates": [
+        {
+          "name": "missing_tool_calls",
+          "count": 0,
+          "valid_denominator": 3910,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "malformed_tool_calls",
+          "count": 0,
+          "valid_denominator": 3910,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "unknown_tool_calls",
+          "count": 0,
+          "valid_denominator": 3910,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "denied_tool_calls",
+          "count": 0,
+          "valid_denominator": 3910,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "tool_argument_parse_errors",
+          "count": 0,
+          "valid_denominator": 3910,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "edit_calls",
+          "count": 1639,
+          "valid_denominator": 1260,
+          "rate": 1.3007936507936508,
+          "diagnostic_only": false
+        },
+        {
+          "name": "edit_errors",
+          "count": 37,
+          "valid_denominator": 1639,
+          "rate": 0.022574740695546065,
+          "diagnostic_only": false
+        },
+        {
+          "name": "submit_calls",
+          "count": 1292,
+          "valid_denominator": 1260,
+          "rate": 1.0253968253968253,
+          "diagnostic_only": false
+        },
+        {
+          "name": "verifier_rejections",
+          "count": 33,
+          "valid_denominator": 1292,
+          "rate": 0.025541795665634675,
+          "diagnostic_only": false
+        },
+        {
+          "name": "nudges",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "turn_cap_hits",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "stable_at_1",
+          "count": 1259,
+          "valid_denominator": 1260,
+          "rate": 0.9992063492063492,
+          "diagnostic_only": false
+        },
+        {
+          "name": "timeouts",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "exhaustion",
+          "count": 1,
+          "valid_denominator": 1260,
+          "rate": 0.0007936507936507937,
+          "diagnostic_only": false
+        },
+        {
+          "name": "protocol_tool_breakage",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "protocol_nudge",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/pass",
+          "count": 1259,
+          "valid_denominator": 1260,
+          "rate": 0.9992063492063492,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/budget_exhausted",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/edit_exhausted",
+          "count": 1,
+          "valid_denominator": 1260,
+          "rate": 0.0007936507936507937,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/wall_clock",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/recursion_limit",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/agent_stop",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/connection_error",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/internal_error",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/unsupported_input",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/protocol_error",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "terminal/protocol_broken",
+          "count": 0,
+          "valid_denominator": 1260,
+          "rate": 0.0,
+          "diagnostic_only": false
+        },
+        {
+          "name": "edit_failure/ambiguous",
+          "count": 13,
+          "valid_denominator": 1639,
+          "rate": 0.007931665649786455,
+          "diagnostic_only": true
+        },
+        {
+          "name": "edit_failure/noop",
+          "count": 9,
+          "valid_denominator": 1639,
+          "rate": 0.005491153142159854,
+          "diagnostic_only": true
+        },
+        {
+          "name": "edit_failure/not_found",
+          "count": 15,
+          "valid_denominator": 1639,
+          "rate": 0.009151921903599756,
+          "diagnostic_only": true
+        }
+      ],
+      "model_turns": {
+        "mean": 3.1031746031746033,
+        "p50": 3.0,
+        "p95": 6.0,
+        "p99": 9.410000000000082
+      },
+      "completion_length": {
+        "mean": 699.45,
+        "p50": 574.0,
+        "p95": 1346.5499999999995,
+        "p99": 2481.430000000002
+      },
+      "wall_clock": {
+        "mean": 3.8359005375824395,
+        "p50": 3.1443104995414615,
+        "p95": 7.535604731971397,
+        "p99": 12.83149809137919
+      },
+      "reward": {
+        "scored": 1260,
+        "none_exclusions": 0,
+        "mean": 0.9914246031746031,
+        "p50": 1.0,
+        "p95": 1.0,
+        "p99": 1.0,
+        "positive_variance_groups": 91,
+        "component_metrics": [
+          {
+            "name": "edit",
+            "total": -2.48,
+            "valid_denominator": 1259,
+            "mean": -0.0019698173153296266
+          },
+          {
+            "name": "nudge",
+            "total": 0.0,
+            "valid_denominator": 1259,
+            "mean": 0.0
+          },
+          {
+            "name": "protocol",
+            "total": 0.0,
+            "valid_denominator": 1259,
+            "mean": 0.0
+          },
+          {
+            "name": "terminal",
+            "total": 1258.8,
+            "valid_denominator": 1260,
+            "mean": 0.999047619047619
+          },
+          {
+            "name": "turn",
+            "total": -4.025,
+            "valid_denominator": 1259,
+            "mean": -0.003196981731532963
+          },
+          {
+            "name": "verifier",
+            "total": -3.1,
+            "valid_denominator": 1259,
+            "mean": -0.0024622716441620334
+          }
+        ]
+      }
+    },
+    "g4_seed_slots": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "generated_g8_requests": 2520,
+    "generated_g4_requests": 0,
+    "model_id": "Qwen/Qwen3.5-9B",
+    "verifier_sha256": "2d93a7de2bda753b548dbf6dd90703a5769aabb0ef3516b573550544392482bd",
+    "data_sha256": "f0751e9691fb5ba48a81870321a32614eace4855d4b6842cee5fbb5d4c91f629",
+    "sampling_sha256": "940952db714a81499d26aadb4df3b2d4c48e4298a61ef2800c8e8e67acbff6f8",
+    "logprob_receipt_sha256": "ae1d969da81a28bcf9a796f4ac825d875cd385a78b669713e6aa2270a604f459",
+    "paired_self": [
+      {
+        "name": "stable_at_1",
+        "interval": {
+          "unit": "prompt",
+          "seed": 42,
+          "resamples": 1000,
+          "delta": 0.0,
+          "lower": 0.0,
+          "upper": 0.0
+        }
+      },
+      {
+        "name": "exhaustion",
+        "interval": {
+          "unit": "prompt",
+          "seed": 42,
+          "resamples": 1000,
+          "delta": 0.0,
+          "lower": 0.0,
+          "upper": 0.0
+        }
+      },
+      {
+        "name": "protocol_nudge",
+        "interval": {
+          "unit": "prompt",
+          "seed": 42,
+          "resamples": 1000,
+          "delta": 0.0,
+          "lower": 0.0,
+          "upper": 0.0
+        }
+      },
+      {
+        "name": "model_turns",
+        "interval": {
+          "unit": "prompt",
+          "seed": 42,
+          "resamples": 1000,
+          "delta": 0.0,
+          "lower": 0.0,
+          "upper": 0.0
+        }
+      }
+    ],
+    "tolerances": {
+      "baseline_stable_at_1": 0.9992063492063492,
+      "exhaustion_max": 0.0057936507936507935,
+      "protocol_nudge_max": 0.005,
+      "nudge_max": 0.005,
+      "mean_turns_max": 3.413492063492064,
+      "p95_turns_max": 8.0,
+      "variance_positive_min": 0.1
+    }
+  }
+}

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "secllm-judge"
 version = "0.1.0"
-description = "LLM-judge prompt blocks, diff renderer, typed contracts and client used by SFT trajectory selection"
+description = "LLM-judge prompt blocks, diff renderer, typed contracts and client used by SFT trajectory selection and the GRPO reward"
 requires-python = "==3.12.*"
 license = "Apache-2.0"
 dependencies = [

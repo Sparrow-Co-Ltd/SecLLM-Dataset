@@ -67,3 +67,4 @@ against PyPI, the GitHub API, and api.scorecard.dev.
 | Date | Result |
 |---|---|
 | 2026-11-10 | First intake record: approve, 90/100 |
+| 2026-12-16 | Same version `5.15.0` in the GRPO runtime `train/grpo/envs/qwen35/uv.lock` (proposed, pending review): `AutoModelForCausalLM`, `AutoTokenizer`, and `TrainerCallback`, and under `GRPOTrainer` ([intake-trl.md](intake-trl.md)); for the Qwen3.5 linear-attention layers it uses `flash-linear-attention` when installed ([intake-flash-linear-attention.md](intake-flash-linear-attention.md)). PyPI still lists no advisory for 5.15.0; latest release 5.27.1; OpenSSF Scorecard 6.2 (2026-11-23). Transitive licenses outside the Allowed class unchanged (`tqdm`, `certifi`). Decision unchanged |
