@@ -55,6 +55,8 @@ Each release lists the SHA-256 of its data files. Verify with `sha256sum data/ja
   included), the judge-aware hybrid reward with GRPO-LEAD shaping, the TRL trainer, checkpoint evaluation, the gate
   receipts of the published run, and two Python environments (`train/grpo/uv.lock`, `train/grpo/envs/qwen35/uv.lock`).
   The judge package gains the online judge the GRPO reward uses. No data file changes
+- Adapter merge scripts (`train/sft/merge_adapter.py`, `train/sft/verify_merge.py`): the two merges behind the
+  published weights and the check of a merge, with a CPU test. No data file changes
 
 ### Changed
 

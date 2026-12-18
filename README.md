@@ -382,9 +382,10 @@ uv run scripts/starcoderdata/download_starcoderdata.py --language java --max-row
 ## Training code
 
 [train/](train/README.md) holds the training code of the current model: LoRA fine-tuning of `Qwen/Qwen3.5-9B`, the
-pipeline that selects one SAST-verified teacher trajectory per finding, and the GRPO stage that follows SFT. The
-teacher trajectories, the agent harness that runs GRPO rollouts, and the adapter merge step are not in this
-repository; GRPO reaches the harness through an interface documented in [train/README.md](train/README.md#grpo).
+pipeline that selects one SAST-verified teacher trajectory per finding, the GRPO stage that follows SFT, and the
+scripts that merge the adapters into full weights. The teacher trajectories and the agent harness that runs GRPO
+rollouts are not in this repository; GRPO reaches the harness through an interface documented in
+[train/README.md](train/README.md#grpo).
 The code needs CUDA GPUs and its own Python environments (`train/uv.lock`, `train/judge/uv.lock`,
 `train/grpo/uv.lock`, `train/grpo/envs/qwen35/uv.lock`); nothing else in the repository depends on it.
 

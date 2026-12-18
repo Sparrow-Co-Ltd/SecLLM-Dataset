@@ -25,6 +25,8 @@ train/
 │   ├── srft_masking.py                # turn-boundary rendering + assistant-only label masking
 │   ├── verify_template.py             # pre-training rendering/masking check
 │   ├── smoke_generate.py              # post-training generation check (T1–T3)
+│   ├── merge_adapter.py               # merge an adapter into full weights (GRPO start model, published model)
+│   ├── verify_merge.py                # check a merge: files, HF, vLLM
 │   ├── select/                        # one trajectory per finding
 │   │   ├── select_candidates.py       # stage 1: deterministic filters and ranking
 │   │   ├── judge_select.py            # stage 2: listwise LLM judge for competing patches
@@ -71,7 +73,7 @@ and the judge is whichever model the `JUDGE_API_URL` server serves.
 ## Environments
 
 ```bash
-uv sync --project train          # -> train/.venv        (stages 1 and 3, training, smoke test)
+uv sync --project train          # -> train/.venv        (stages 1 and 3, training, smoke test, merge)
 uv sync --project train/judge    # -> train/judge/.venv  (stage 2, tests)
 ```
 
@@ -128,6 +130,18 @@ CUDA_VISIBLE_DEVICES=0 train/.venv/bin/python train/sft/train_sft.py --data-tag 
 # 6. Smoke test -> adapters/<run_name>/smoke_test.json
 train/.venv/bin/python train/sft/smoke_generate.py --adapter adapters/<run_name> \
     --val-file $SEL/export/val.jsonl
+
+# 7. Merge into Qwen/Qwen3.5-9B -> merged/<run_name>/ (+ merge_manifest.json): the GRPO start model
+train/.venv/bin/python train/sft/merge_adapter.py --adapter adapters/<run_name>
+
+# 8. Check the merge -> merged/<run_name>/merge_verify.json (see Merging). First serve the merged
+#    model without LoRA from the GRPO runtime environment; without --vllm-url, the vLLM check is
+#    skipped.
+LORA=0 SERVED_NAME=merged PORT=18096 MODEL=merged/<run_name> CUDA_VISIBLE_DEVICES=1 \
+    bash train/grpo/configs/serve_rollout.sh &
+CUDA_VISIBLE_DEVICES=0 train/.venv/bin/python train/sft/verify_merge.py --merged merged/<run_name> \
+    --adapter adapters/<run_name> --val-file $SEL/export/val.jsonl --n 16 \
+    --vllm-url http://127.0.0.1:18096/v1
 ```
 
 ## Selection rules
@@ -299,22 +313,45 @@ of this repository.
 
 ### Merging
 
-The published weights come from two merges, done the same way:
+The published weights come from two merges with
+[`sft/merge_adapter.py`](sft/merge_adapter.py):
 
-1. the SFT adapter into `Qwen/Qwen3.5-9B`, which gives the GRPO start model;
-2. the GRPO adapter of checkpoint 300 into that start model, which gives the published model.
+1. the SFT adapter into `Qwen/Qwen3.5-9B`, which gives the GRPO start model (step 7 of the
+   [pipeline](#pipeline));
+2. the GRPO adapter of checkpoint 300 into that start model, which gives the published model:
 
-Each merge copies the safetensors shards of the model it starts from and replaces only the 128
-LoRA target weights with W + (alpha/r)·B·A, computed in fp32 and stored in bf16 (r 32 and alpha
-64 in both adapters). Everything else stays as in the base: the architecture
-(`Qwen3_5ForConditionalGeneration`), the weight names (`model.language_model.*`), the shard
-layout, the vision tower, the MTP head and the tokenizer files. A new `generation_config.json`
-holds only `eos_token_id` (`<|im_end|>`, `<|endoftext|>`) and `pad_token_id`, so that
-transformers' `generate()` stops at the end of a turn. The MTP head was not trained with the
-adapters: serve a merged model without speculative decoding. Whatever tool makes the start model,
-the trainer (transformers) and the rollout server (vLLM) must read the same weights from it.
+```bash
+train/.venv/bin/python train/sft/merge_adapter.py --adapter <output_dir>/checkpoint-300 \
+    --base merged/<sft_run_name> --out merged/<name>
+```
 
-The merge tool is not part of this repository. The
+A GRPO adapter names its start model's folder as its base, so that folder must be passed as
+`--base`. Each merge copies the safetensors shards of the model it starts from and replaces only
+the 128 LoRA target weights with W + (alpha/r)·B·A, computed in fp32 and stored in bf16 (r 32 and
+alpha 64 in both adapters). Everything else stays as in the base: the architecture
+(`Qwen3_5ForConditionalGeneration`), the weight names (`model.language_model.*`), the shard layout,
+the vision tower, the MTP head and the tokenizer files. A new `generation_config.json` holds only
+`eos_token_id` (`<|im_end|>`, `<|endoftext|>`) and `pad_token_id`, so that transformers'
+`generate()` stops at the end of a turn. The MTP head was not trained with the adapters: serve a
+merged model without speculative decoding. Whatever tool makes the start model, the trainer
+(transformers) and the rollout server (vLLM) must read the same weights from it. Rerunning the
+second merge on the published run's checkpoint 300 and start model reproduces the published shards
+byte for byte.
+
+[`sft/verify_merge.py`](sft/verify_merge.py) checks a merge in three steps (step 8 of the
+pipeline):
+
+- **files**: every non-target weight is bit-identical to the base, every target weight is
+  W + (alpha/r)·B·A within one bf16 rounding, and the config and tokenizer files are the base's;
+- **HF**: on validation trajectories rendered as in training, the merged model must agree with the
+  base plus the adapter on at least 99% of the next-token top-1 predictions at assistant tokens,
+  and its logprob difference from them must be at most 0.10 of the adapter's own effect;
+- **vLLM**: the server's logprobs on its greedy tokens must be within 0.05 of the HF merged model's
+  and at least five times closer to them than to the base's, which shows the server really serves
+  the merged weights.
+
+The published model's SFT merge passed all three. The GRPO merge was not run through this script;
+the merged model was evaluated directly instead. The
 [model card](https://huggingface.co/sparrow-co-ltd/qwen35-9b-secfix-grpo-lead-step300-merged)
 describes the published weights.
 
@@ -325,6 +362,8 @@ PYTHONPATH=train/judge/src:train/sft/select:train/sft \
     train/judge/.venv/bin/python -m pytest train/sft/tests/test_sft_select.py -q
 # needs torch/transformers and the cached Qwen3.5-9B tokenizer; pytest is not in the training lock
 cd train/sft && uv run --project .. --with pytest python -m pytest tests/test_srft_masking.py -q
+# merge_adapter.py and the file check of verify_merge.py on a tiny synthetic checkpoint (CPU)
+cd train/sft && uv run --project .. --with pytest python -m pytest tests/test_merge_adapter.py -q
 # GRPO: CPU only, with the fake harness. Skipped without their prerequisites: two tests that
 # need the runtime environment, one that needs transformers, and the seven sampling-parity tests,
 # which need the harness sources (SECLLM_HARNESS_MODELS_SOURCE, SECLLM_HARNESS_CONFIG_SOURCE).

@@ -12,6 +12,8 @@ dependencies = [
     "datasets==5.0.1",
     "accelerate==1.14.0",
     "liger-kernel==0.8.1",
+    "safetensors==0.8.0",       # merge_adapter.py, verify_merge.py: read and write weight shards
+    "huggingface-hub==1.27.0",  # merge_adapter.py: find the cached base snapshot
     "wandb==0.28.1",
     "matplotlib==3.11.1",  # for the report figure scripts (not needed for training itself)
 ]
