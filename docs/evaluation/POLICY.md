@@ -16,6 +16,8 @@ how it checks itself before a release (release readiness). Records live in this 
 | [intake-liger-kernel.md](intake-liger-kernel.md) | Intake | Python package, training |
 | [intake-wandb.md](intake-wandb.md) | Intake | Python package, training |
 | [intake-matplotlib.md](intake-matplotlib.md) | Intake | Python package, training (rejected: to be removed) |
+| [intake-safetensors.md](intake-safetensors.md) | Intake | Python package, training (merge scripts; proposed, pending review) |
+| [intake-huggingface-hub.md](intake-huggingface-hub.md) | Intake | Python package, training (merge scripts; proposed, pending review) |
 | [intake-httpx.md](intake-httpx.md) | Intake | Python package, judge |
 | [intake-pydantic.md](intake-pydantic.md) | Intake | Python package, judge |
 | [intake-tree-sitter.md](intake-tree-sitter.md) | Intake | Python package, judge (with the 7 grammar packages) |
