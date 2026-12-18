@@ -119,6 +119,9 @@ train/.venv/bin/python train/sft/select/export_sft.py --select-dir $SEL \
 train/.venv/bin/python train/sft/verify_template.py --data $SEL/export/train.jsonl
 
 # 5. Train (run name: qwen35-9b-secfix-<data_tag>-r<r>-lr<lr>-<MMDD-HHMM>)
+#    The defaults (batch 4 x grad-accum 4) fit an 80 GB GPU. The published model's SFT ran on a
+#    183 GB GPU with --batch-size 12 --grad-accum 2 (effective batch 24) and the defaults for
+#    everything else: 3 epochs, lr 1e-4, LoRA r 32 / alpha 64 / dropout 0.05, seed 42.
 CUDA_VISIBLE_DEVICES=0 train/.venv/bin/python train/sft/train_sft.py --data-tag <tag> \
     --train-file $SEL/export/train.jsonl --val-file $SEL/export/val.jsonl
 
@@ -162,7 +165,8 @@ train/.venv/bin/python train/sft/smoke_generate.py --adapter adapters/<run_name>
 rollouts in the same three-tool loop through a vLLM server. A fresh LoRA adapter is trained on
 one GPU and loaded into the server on the other after every optimizer step; with the adapter
 disabled, the start model is the KL reference. The published model is checkpoint 300 of a run
-stopped after 325 steps (32 findings x 8 rollouts per step).
+stopped after 325 steps (32 findings x 8 rollouts per step), merged into full weights (see
+[Merging](#merging)).
 
 **Reward.** The terminal cause of each episode sets a deterministic score
 (`rewards/rewards.py`): −0.30 to −0.05 for an episode that ends without an accepted patch,
@@ -242,7 +246,7 @@ The published run used two GPUs with 183 GB each.
 
 | Input | Contents |
 |---|---|
-| start model | the SFT LoRA adapter merged into `Qwen/Qwen3.5-9B` (full weights; the merge tool is not part of this repository). The trainer's `model_path` and the rollout server's `MODEL` must be the same folder |
+| start model | the SFT LoRA adapter merged into `Qwen/Qwen3.5-9B` (full weights; see [Merging](#merging)). The trainer's `model_path` and the rollout server's `MODEL` must be the same folder |
 | `requests.jsonl` | one request per line, validated by `DatasetRequest` in [`grpo/src/secllm_grpo/data/schemas.py`](grpo/src/secllm_grpo/data/schemas.py). Besides the finding fields of a `data/<lang>/input.jsonl` record, it needs the request envelope (`userId`, `moduleKind`, `requestIdx`, `serviceHost`, `servicePort`, `model`, `provider`) and, in `userRequest`, `APIKEY` (may be empty), `locale`, `checkerId` and `sourceCode`, the target chunks of the file shown in the first turn. `checkerId`, the SAST checker's numeric id, is not in the published `input.jsonl` files. The published run used chunks made by the harness's own chunker |
 | gate receipts | [`grpo/gate/`](grpo/gate/): the seven receipts of the pilot measurement that sized the run (step time, batch size, cost); they hold numbers and hashes only |
 | run decision | a signed decision to train with the gate's numbers; copy [`grpo/gate/decision.template.json`](grpo/gate/decision.template.json), set `author` and `signer_id` (lowercase id, 3–64 characters) and an `issued_at` / `valid_until` window in UTC (`2026-01-01T00:00:00Z`); the trainer refuses an expired decision |
@@ -251,6 +255,16 @@ The published run used two GPUs with 183 GB each.
 The judge is any OpenAI-compatible server that serves the model named in the session's
 `judge.model` (`qwen3.8-27b` in the published run). Its URL and key come from the environment
 variables named by `judge.api_url_env` and `judge.api_key_env`.
+
+**The published run's findings.** Its `requests.jsonl` holds 10,390 findings in seven languages,
+so the 325 steps of 32 findings are one pass over them. They are an internal set of 15,673
+findings minus the 5,283 that the base model already solved: before training, `Qwen/Qwen3.5-9B`
+ran each finding eight times through the agent harness, every rollout was scored with the reward
+above (`rewards/rewards.py`, `rewards/hybrid.py`, judge `qwen3.8-27b`), and a finding was removed
+only if all eight rollouts scored 1.0. Findings whose eight scores were equal at another value
+stayed in: 714 at 0.5, 8 at −0.30 and 11 others. None of the 10,390 shares a source file with
+[`data/test/`](../data/test/). The base-model rollouts and the scripts that scored and filtered
+them are not part of this repository.
 
 ### Run
 
@@ -282,6 +296,27 @@ Rollout sampling, the judge's verdicts and GPU training are not bitwise reproduc
 order follows from the requests file (example ids hash `checkerId`, the code and the finding
 line), so it matches the published run only with that run's `requests.jsonl`, which is not part
 of this repository.
+
+### Merging
+
+The published weights come from two merges, done the same way:
+
+1. the SFT adapter into `Qwen/Qwen3.5-9B`, which gives the GRPO start model;
+2. the GRPO adapter of checkpoint 300 into that start model, which gives the published model.
+
+Each merge copies the safetensors shards of the model it starts from and replaces only the 128
+LoRA target weights with W + (alpha/r)·B·A, computed in fp32 and stored in bf16 (r 32 and alpha
+64 in both adapters). Everything else stays as in the base: the architecture
+(`Qwen3_5ForConditionalGeneration`), the weight names (`model.language_model.*`), the shard
+layout, the vision tower, the MTP head and the tokenizer files. A new `generation_config.json`
+holds only `eos_token_id` (`<|im_end|>`, `<|endoftext|>`) and `pad_token_id`, so that
+transformers' `generate()` stops at the end of a turn. The MTP head was not trained with the
+adapters: serve a merged model without speculative decoding. Whatever tool makes the start model,
+the trainer (transformers) and the rollout server (vLLM) must read the same weights from it.
+
+The merge tool is not part of this repository. The
+[model card](https://huggingface.co/sparrow-co-ltd/qwen35-9b-secfix-grpo-lead-step300-merged)
+describes the published weights.
 
 ## Tests
 
