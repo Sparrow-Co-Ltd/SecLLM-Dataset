@@ -104,8 +104,10 @@ Numbers refer to release 1.0.0 (`data/java/input.jsonl`) and can be recomputed w
   descriptions, and examples.
 - **Upstream licensing.** starcoderdata filtered code by repository-level license, not by file. Individual files can still
   carry their own license headers: a keyword scan of release 1.0.0 found GPL-family license text (GPL, LGPL, AGPL) in
-  roughly 80 of the 4,617 files, under 2% (the exact count depends on the matching heuristic). Treat the per-file header
-  as authoritative. These records are scheduled for removal in a future release; see [NOTICE.md](NOTICE.md).
+  roughly 80 of the 4,617 files, under 2% (the exact count depends on the matching heuristic). A December 2026 scan of
+  the seven-language data found it in 324 of the 7,402 core records and 27 of the 1,231 test inputs; NOTICE.md gives
+  the counts by language. Treat the per-file header as authoritative. These records are scheduled for removal in a
+  future release; see [NOTICE.md](NOTICE.md).
 - **Redaction artifacts.** Upstream PII redaction replaced some identifiers in code and comments with placeholders
   (for example `<PASSWORD>` or `<KEY>`), which can make a file syntactically or semantically different from the original project.
 

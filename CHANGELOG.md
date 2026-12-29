@@ -59,6 +59,9 @@ Each release lists the SHA-256 of its data files. Verify with `sha256sum data/ja
 - SECURITY, CONTRIBUTING, the pull request template, the OSS evaluation form, and CODEOWNERS cover `train/`
 - NOTICE: English translation added; file-level license headers in `entireCode` take precedence
   (the upstream corpus filtered by repository-level license); removal requests go through an issue form
+- NOTICE, DATASHEET: GPL-family counts from a scan of the seven-language data (324 core records, 27 test inputs);
+  NOTICE drops the release 1.0.0 Java figure (roughly 80 of 4,617 files), which DATASHEET keeps for that release
+- `hf/dataset-card.md`: replaced with the card published on Hugging Face (`sparrow-co-ltd/SecLLM-Dataset`)
 
 ### Removed
 
@@ -70,8 +73,9 @@ Each release lists the SHA-256 of its data files. Verify with `sha256sum data/ja
 
 ### Deprecated
 
-- Records whose `entireCode` carries a GPL-family license header (roughly 80 files, under 2%) are scheduled for
-  removal in a future release. Until then, the license in each file's header governs that file.
+- Records whose `entireCode` carries GPL-family license text are scheduled for removal in a future release. A December
+  2026 scan found 324 of the 7,402 core records and 27 of the 1,231 test inputs (counts by language in NOTICE.md).
+  Until then, the license in each file's header governs that file.
 
 ## [1.0.0] - 2026-09-20
 
